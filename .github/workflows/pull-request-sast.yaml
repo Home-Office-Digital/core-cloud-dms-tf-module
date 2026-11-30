@@ -42,7 +42,7 @@ jobs:
       - name: terraform validate
         run: terraform validate
       - name: Terraform Format
-        uses: Home-Office-Digital/core-cloud-workflow-terraform-actions/actions/fmt@2f1e7a29dcbb7a9619698ab929cbb5b6a2dd0667 # 1.2.6
+        uses: Home-Office-Digital/core-cloud-workflow-terraform-actions/actions/fmt@3f0e8ee16c01099318040f7c7ca01e00dddc473f # 1.4.1
         with:
           recursive: false
       - name: TFLint
