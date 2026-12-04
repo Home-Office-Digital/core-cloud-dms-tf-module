@@ -32,7 +32,7 @@ jobs:
         with:
           terraform_version: ~1.12.0
       - name: terraform init (no backend)
-        uses: Home-Office-Digital/core-cloud-workflow-terraform-actions/actions/init@2f1e7a29dcbb7a9619698ab929cbb5b6a2dd0667 # 1.2.6
+        uses: Home-Office-Digital/core-cloud-workflow-terraform-actions/actions/init@fecd7a1e7ffa6891409e07d8830539a4579dd708 # 1.5.0
         with:
           use-backend: false
           terraform-version: ~1.12.0
