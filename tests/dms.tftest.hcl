@@ -98,6 +98,36 @@ run "replication_instance_is_private_encrypted_and_sized" {
     condition     = aws_dms_replication_instance.this.replication_instance_class == "dms.t3.medium" && aws_dms_replication_instance.this.allocated_storage == 20
     error_message = "Expected dms.t3.medium with 20 GiB by default."
   }
+
+  assert {
+    condition     = aws_dms_replication_instance.this.apply_immediately == true
+    error_message = "Expected instance changes to apply immediately, not in the maintenance window."
+  }
+}
+
+run "inline_lobs_are_off_by_default" {
+  command = plan
+
+  assert {
+    condition     = !contains(keys(jsondecode(aws_dms_replication_task.this.replication_task_settings).TargetMetadata), "InlineLobMaxSize")
+    error_message = "Expected no InlineLobMaxSize by default, so existing tasks are unchanged."
+  }
+}
+
+run "inline_lobs_keep_full_lob_mode" {
+  command = plan
+
+  variables {
+    inline_lob_max_size = 64
+  }
+
+  assert {
+    condition = (
+      jsondecode(aws_dms_replication_task.this.replication_task_settings).TargetMetadata.InlineLobMaxSize == 64 &&
+      jsondecode(aws_dms_replication_task.this.replication_task_settings).TargetMetadata.FullLobMode == true
+    )
+    error_message = "Expected small LOBs inline and larger ones still in full LOB mode."
+  }
 }
 
 run "settings_protect_lob_data_and_validate" {

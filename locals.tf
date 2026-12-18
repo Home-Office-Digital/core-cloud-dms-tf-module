@@ -18,13 +18,17 @@ locals {
   })
 
   # Full LOB mode so bytea/text is never truncated; truncate-before-load keeps a pre-created schema.
+  # InlineLobMaxSize is only set when asked for, so existing tasks see no change.
   replication_settings = jsonencode({
-    TargetMetadata = {
-      SupportLobs        = true
-      FullLobMode        = true
-      LobChunkSize       = 64
-      LimitedSizeLobMode = false
-    }
+    TargetMetadata = merge(
+      {
+        SupportLobs        = true
+        FullLobMode        = true
+        LobChunkSize       = 64
+        LimitedSizeLobMode = false
+      },
+      var.inline_lob_max_size > 0 ? { InlineLobMaxSize = var.inline_lob_max_size } : {},
+    )
     FullLoadSettings   = { TargetTablePrepMode = "TRUNCATE_BEFORE_LOAD" }
     Logging            = { EnableLogging = true }
     ValidationSettings = { EnableValidation = true }

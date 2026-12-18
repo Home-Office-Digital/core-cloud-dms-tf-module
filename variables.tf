@@ -158,6 +158,18 @@ variable "allocated_storage" {
   }
 }
 
+variable "inline_lob_max_size" {
+  description = "LOBs up to this size in KB are copied with their row during the full load, instead of being fetched one by one. Larger LOBs are still copied in full LOB mode, so nothing is truncated. 0 turns it off. Set it when most LOB values are small: it speeds up tables with many rows, at the cost of replication instance memory."
+  type        = number
+  default     = 0
+  nullable    = false
+
+  validation {
+    condition     = var.inline_lob_max_size >= 0 && var.inline_lob_max_size <= 102400 && floor(var.inline_lob_max_size) == var.inline_lob_max_size
+    error_message = "inline_lob_max_size must be a whole number of KB between 0 and 102400."
+  }
+}
+
 variable "permissions_boundary_arn" {
   description = "ARN of a permissions boundary to set on every IAM role the module creates. Required in accounts that deny creating roles without one, such as Core Cloud tenant accounts."
   type        = string

@@ -89,7 +89,7 @@ aws dms describe-table-statistics \
 
 The replication uses fixed settings that suit a one-off migration:
 
-- **Full LOB mode**, to avoid truncation. Target LOB columns (such as `bytea` and `text`) must temporarily allow `NULL` during the load. Restore and validate any removed `NOT NULL` constraints after loading.
+- **Full LOB mode**, to avoid truncation. Target LOB columns (such as `bytea` and `text`) must temporarily allow `NULL` during the load. Restore and validate any removed `NOT NULL` constraints after loading. Full LOB mode fetches each LOB separately, which is slow for tables with millions of rows. Set `inline_lob_max_size` to copy LOBs up to that size with their row; larger ones still use full LOB mode.
 - **Truncate before load**, so a re-run does not duplicate rows and a schema you created ahead of time (for example with Flyway) is kept. PostgreSQL cannot truncate a table that a foreign key references, so drop foreign keys on the target before the load and recreate them afterwards. Disable target triggers too, or they fire on every loaded row and can change the data.
 - **CloudWatch logging**
 - **Row-level validation**, so you can check completeness with `aws dms describe-table-statistics`
@@ -133,6 +133,7 @@ AWS DMS looks up `dms-vpc-role` and `dms-cloudwatch-logs-role` by those exact na
 | include_schemas | Schemas to migrate, every table included. Must not contain `%` or `_` | `list(string)` | n/a | yes |
 | instance_class | DMS replication instance class | `string` | `"dms.t3.medium"` | no |
 | allocated_storage | Replication instance storage in GiB | `number` | `20` | no |
+| inline_lob_max_size | LOBs up to this size in KB are copied with their row during the full load. 0 turns it off | `number` | `0` | no |
 | permissions_boundary_arn | Permissions boundary for every role the module creates. Required in Core Cloud tenant accounts | `string` | `null` | no |
 | create_dms_service_roles | Create `dms-vpc-role` and `dms-cloudwatch-logs-role` | `bool` | `true` | no |
 

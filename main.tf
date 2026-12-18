@@ -196,6 +196,9 @@ resource "aws_dms_replication_instance" "this" {
   publicly_accessible         = false
   multi_az                    = false
   auto_minor_version_upgrade  = true
+  # Resizing for a large load shouldn't wait for the maintenance window. The
+  # instance restarts, so don't change it while a task is running.
+  apply_immediately = true
 
   tags = merge(local.tags, { Name = var.name })
 

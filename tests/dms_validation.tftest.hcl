@@ -158,3 +158,13 @@ run "rejects_too_little_storage" {
 
   expect_failures = [var.allocated_storage]
 }
+
+run "rejects_an_oversized_inline_lob_limit" {
+  command = plan
+
+  variables {
+    inline_lob_max_size = 102401
+  }
+
+  expect_failures = [var.inline_lob_max_size]
+}
